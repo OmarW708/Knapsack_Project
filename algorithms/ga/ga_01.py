@@ -9,7 +9,7 @@ def solve(items, capacity, population_size=50, generations=100, seed=42):
     n = len(items)
     mutation_rate = 0.1
 
-<<<<<<< HEAD
+
     The function should return:
         - best_solution  
         - total_weight
@@ -19,7 +19,6 @@ def solve(items, capacity, population_size=50, generations=100, seed=42):
 
     pass
 
-=======
     def repair(solution):
         weight = calculate_weight(solution, items)
         while weight > capacity:
@@ -60,4 +59,3 @@ def solve(items, capacity, population_size=50, generations=100, seed=42):
     feasible = is_feasible(best_solution, items, capacity, "01")
 
     return best_solution, total_weight, total_value, feasible
->>>>>>> origin/alii
