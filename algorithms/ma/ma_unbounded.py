@@ -11,17 +11,13 @@ def solve(items, capacity, population_size=50, generations=100, seed=42):
 import random
 from math import ceil
 
-    pass
-
 
 
 from utils.fitness import calculate_weight, calculate_value, calculate_fitness
 from utils.validation import is_feasible
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+
 
 def _max_copies(items, capacity):
     """Upper bound for each gene: how many copies of an item fit alone."""
