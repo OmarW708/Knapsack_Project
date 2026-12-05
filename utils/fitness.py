@@ -1,4 +1,3 @@
-
 def calculate_weight(solution, items):
     total_weight = 0
 

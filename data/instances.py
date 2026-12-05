@@ -23,7 +23,6 @@ instance_20 = {
         {"weight": 20, "value": 16},
     ],
 }
- 
 instance_50 = {
     "capacity": 1386,
     "items": [

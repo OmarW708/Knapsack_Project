@@ -30,3 +30,5 @@ def is_feasible(solution, items, capacity, problem_type):
     total_weight = calculate_weight(solution, items)
 
     return total_weight <= capacity
+
+

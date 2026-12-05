@@ -10,3 +10,6 @@ def solve(items, capacity, population_size=50, generations=100, seed=42):
     """
 
     pass
+
+
+
