@@ -15,8 +15,6 @@ st.title("Knapsack Solver")
 st.caption("Solve the knapsack problem with a Genetic Algorithm or a Memetic Algorithm, "
            "then compare the two. Follow the steps from top to bottom.")
 
-
-# ---------------------------------------------------------------- helpers
 def show_result(res, items, capacity):
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total value", res["value"])
@@ -73,7 +71,6 @@ def csv_button(df, name, key):
                        file_name=name, mime="text/csv", key=key)
 
 
-# ---------------------------------------------------------------- step 1
 st.header("Step 1: Choose the problem")
 left, right = st.columns([1, 2])
 with left:
@@ -109,7 +106,6 @@ if valid:
     capacity = int(capacity)
     st.success(f"Ready: {len(items)} items, capacity {capacity}. Variant: {ptype_label}.")
 
-# ---------------------------------------------------------------- step 2
 st.header("Step 2: Set the parameters")
 with st.expander("Algorithm parameters", expanded=True):
     c1, c2, c3 = st.columns(3)
@@ -130,7 +126,6 @@ with st.expander("Algorithm parameters", expanded=True):
 P = dict(pop_size=pop_size, generations=generations, mutation_rate=mutation_rate,
          elite_size=elite_size, ls_rate=ls_rate, ls_iterations=ls_iterations)
 
-# ---------------------------------------------------------------- step 3
 st.header("Step 3: Run")
 if not valid:
     st.warning("Fix the data in Step 1 first.")
@@ -155,7 +150,6 @@ else:
             st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
             plot_history({"GA": ga_res["history"], "MA": ma_res["history"]})
 
-# ---------------------------------------------------------------- step 4
 st.header("Step 4: Experiments")
 if not valid:
     st.warning("Fix the data in Step 1 first.")
@@ -229,7 +223,6 @@ else:
                     st.pyplot(fig)
                     plt.close(fig)
 
-# ---------------------------------------------------------------- step 5
 st.header("Step 5: Summary table")
 with st.expander("Results on the 3 built-in instances"):
     st.write("Runs GA and MA on the 3 built-in instances with several seeds "
