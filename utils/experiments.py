@@ -3,18 +3,16 @@ import time
 
 from algorithms.ga import ga_01, ga_unbounded
 from algorithms.ma import ma_01, ma_unbounded
+from algorithms.operators import OPTIONS
 
-DEFAULTS = dict(pop_size=50, generations=100, mutation_rate=0.1,
-                elite_size=1, ls_rate=1.0, ls_iterations=20)
-
+DEFAULTS = dict(pop_size=50, generations=100, mutation_rate=0.1, elite_size=1, ls_rate=1.0, ls_iterations=20, selection="tournament", crossover="single", mutation="default", survivor="generational")
 
 def run_algo(method, ptype, items, capacity, seed, params=None):
-    """Run one GA/MA once. Returns dict(solution, weight, value, feasible, time, history)."""
     p = {**DEFAULTS, **(params or {})}
+    for name in OPTIONS:
+        OPTIONS[name] = p[name]
     hist = []
-    kw = dict(population_size=int(p["pop_size"]), generations=int(p["generations"]),
-              seed=int(seed), mutation_rate=p["mutation_rate"],
-              elite_size=int(p["elite_size"]), history=hist)
+    kw = dict(population_size=int(p["pop_size"]), generations=int(p["generations"]),seed=int(seed), mutation_rate=p["mutation_rate"],elite_size=int(p["elite_size"]), history=hist)
     if method == "GA":
         fn = ga_01.solve if ptype == "01" else ga_unbounded.solve
     else:
@@ -25,8 +23,7 @@ def run_algo(method, ptype, items, capacity, seed, params=None):
     t0 = time.perf_counter()
     sol, weight, value, feasible = fn(items, capacity, **kw)
     elapsed = time.perf_counter() - t0
-    return {"solution": sol, "weight": weight, "value": value, "feasible": feasible,
-            "time": elapsed, "history": hist}
+    return {"solution": sol, "weight": weight, "value": value, "feasible": feasible,"time": elapsed, "history": hist}
 
 
 def run_many(method, ptype, items, capacity, seeds, params=None):
@@ -42,7 +39,6 @@ def gens_to_reach(history, fraction=0.99):
 
 
 def mean_history(runs):
-    """Per-generation mean and std of best fitness across runs."""
     length = len(runs[0]["history"])
     means, stds = [], []
     for g in range(length):
@@ -76,6 +72,10 @@ SWEEPS = {
     "Mutation rate": ("mutation_rate", [0.01, 0.05, 0.1, 0.2, 0.3], ("GA", "MA")),
     "LS rate": ("ls_rate", [0.0, 0.25, 0.5, 0.75, 1.0], ("MA",)),
     "LS iterations (Unbounded only)": ("ls_iterations", [0, 10, 20, 50, 100], ("MA",)),
+    "Parent selection": ("selection", ["tournament", "roulette"], ("GA", "MA")),
+    "Crossover": ("crossover", ["single", "two_point"], ("GA", "MA")),
+    "Mutation method": ("mutation", ["default", "swap"], ("GA", "MA")),
+    "Survivor selection": ("survivor", ["generational", "replace_worst"], ("GA", "MA")),
 }
 
 def sweep(param_name, ptype, items, capacity, seeds, base_params):

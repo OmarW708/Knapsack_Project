@@ -1,7 +1,4 @@
 from algorithms.ga.ga_unbounded import solve as ga_solve
-import time
-from data.instances import instance_20, instance_50, instance_100
-from algorithms.ga.ga_unbounded import solve as ga_only
 from utils.fitness import calculate_weight, calculate_value
 
 def _local_search(solution, items, capacity, iterations, rng):
@@ -38,10 +35,3 @@ def solve(items, capacity, population_size=50, generations=100, seed=42,mutation
 
     return ga_solve(items, capacity, population_size, generations, seed,mutation_rate=mutation_rate, elite_size=elite_size,local_search=local_search, ls_rate=ls_rate, history=history)
 
-if __name__ == "__main__":
-    for name, inst in (("20", instance_20), ("50", instance_50), ("100", instance_100)):
-        for label, fn in (("GA", ga_only), ("MA", solve)):
-            t0 = time.perf_counter()
-            _, w, v, ok = fn(inst["items"], inst["capacity"])
-            print(f"n={name:>3} {label}: value={v} weight={w} feasible={ok} "
-                  f"time={time.perf_counter() - t0:.3f}s")

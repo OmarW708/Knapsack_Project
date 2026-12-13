@@ -1,12 +1,13 @@
 import random
 from utils.fitness import calculate_weight, calculate_value, calculate_fitness
 from utils.validation import is_feasible
+from algorithms.operators import (OPTIONS, roulette_selection, two_point_crossover,swap_mutation, replace_worst)
 
 def solve(items, capacity, population_size=50, generations=100, seed=42,mutation_rate=0.1, elite_size=1,local_search=None, ls_rate=1.0, history=None):
-    rng = random.Random(seed)
+    rng = random.Random(seed) 
 
     if len(items) == 0:
-        return [], 0, 0, True
+        return [], 0, 0, True  
 
     def improve(chromosome):
         if local_search is not None and rng.random() < ls_rate:
@@ -33,14 +34,30 @@ def solve(items, capacity, population_size=50, generations=100, seed=42,mutation
         new_population = [population[i].copy() for i in ranked[:elite_size]]
 
         while len(new_population) < population_size:
-            parent1 = selection(population, items, capacity, rng)
-            parent2 = selection(population, items, capacity, rng)
-            child = crossover(parent1, parent2, rng)
-            child = mutation(child, items, capacity, rng, mutation_rate)
+            if OPTIONS["selection"] == "roulette":
+                parent1 = roulette_selection(population, fits, rng)
+                parent2 = roulette_selection(population, fits, rng)
+            else:
+                parent1 = selection(population, items, capacity, rng)
+                parent2 = selection(population, items, capacity, rng)
+
+            if OPTIONS["crossover"] == "two_point":
+                child = two_point_crossover(parent1, parent2, rng)
+            else:
+                child = crossover(parent1, parent2, rng)
+
+            if OPTIONS["mutation"] == "swap":
+                child = swap_mutation(child, rng, mutation_rate)
+            else:
+                child = mutation(child, items, capacity, rng, mutation_rate)
+
             child = repair_solution(child, items, capacity)
             new_population.append(improve(child))
 
-        population = new_population
+        if OPTIONS["survivor"] == "replace_worst":
+            population = replace_worst(population, new_population[elite_size:], lambda c: calculate_fitness(c, items, capacity))
+        else:
+            population = new_population
         fits = [calculate_fitness(c, items, capacity) for c in population]
 
         gen_best = fits.index(max(fits))
@@ -59,8 +76,7 @@ def solve(items, capacity, population_size=50, generations=100, seed=42,mutation
 def selection(population, items, capacity, rng):
     tournament_size = 3
     candidates = rng.sample(population, min(tournament_size, len(population)))
-    best = max(candidates,
-               key=lambda chromosome: calculate_fitness(chromosome, items, capacity))
+    best = max(candidates, key=lambda chromosome: calculate_fitness(chromosome, items, capacity))
     return best.copy()
 
 def crossover(parent1, parent2, rng):
@@ -82,10 +98,8 @@ def repair_solution(chromosome, items, capacity):
         selected_items = [i for i in range(len(chromosome)) if chromosome[i] > 0]
         if not selected_items:
             break
-        worst_item = min(selected_items,
-                         key=lambda i: items[i]["value"] / items[i]["weight"])
+        worst_item = min(selected_items, key=lambda i: items[i]["value"] / items[i]["weight"])
         w = items[worst_item]["weight"]
-        # remove just enough copies from the worst item (same result as removing one at a time)
         needed = -(-(weight - capacity) // w)
         removed = min(chromosome[worst_item], needed)
         chromosome[worst_item] -= removed

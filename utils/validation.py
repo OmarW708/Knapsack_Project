@@ -1,4 +1,3 @@
-
 def validate_chromosome(solution, items, problem_type):
     if len(solution) != len(items):
         return False
@@ -6,7 +5,6 @@ def validate_chromosome(solution, items, problem_type):
     for gene in solution:
         if not isinstance(gene, int) or isinstance(gene, bool):
             return False
-
         if gene < 0:
             return False
 

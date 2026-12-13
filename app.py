@@ -5,15 +5,13 @@ import pandas as pd
 import streamlit as st
 
 from data.instances import instance_20, instance_50, instance_100
-from utils.experiments import (SWEEPS, equal_time_generations, mean_history,
-                               run_algo, run_many, summarize, sweep)
+from utils.experiments import (SWEEPS, equal_time_generations, mean_history,run_algo, run_many, summarize, sweep)
 
 PRESETS = {"Instance 20": instance_20, "Instance 50": instance_50, "Instance 100": instance_100}
 
 st.set_page_config(page_title="Knapsack Solver", layout="wide", initial_sidebar_state="collapsed")
 st.title("Knapsack Solver")
-st.caption("Solve the knapsack problem with a Genetic Algorithm or a Memetic Algorithm, "
-           "then compare the two. Follow the steps from top to bottom.")
+st.caption("Solve the knapsack problem with a Genetic Algorithm or a Memetic Algorithm, ""then compare the two. Follow the steps from top to bottom.")
 
 def show_result(res, items, capacity):
     c1, c2, c3, c4 = st.columns(4)
@@ -21,8 +19,7 @@ def show_result(res, items, capacity):
     c2.metric("Total weight", f'{res["weight"]} / {capacity}')
     c3.metric("Feasible", "Yes" if res["feasible"] else "No")
     c4.metric("Time (s)", f'{res["time"]:.3f}')
-    chosen = [{"Item": i + 1, "Copies": g, "Weight": items[i]["weight"], "Value": items[i]["value"]}
-              for i, g in enumerate(res["solution"]) if g > 0]
+    chosen = [{"Item": i + 1, "Copies": g, "Weight": items[i]["weight"], "Value": items[i]["value"]} for i, g in enumerate(res["solution"]) if g > 0]
     st.dataframe(pd.DataFrame(chosen), use_container_width=True, hide_index=True)
 
 
@@ -67,8 +64,7 @@ def plot_box(named_runs):
 
 
 def csv_button(df, name, key):
-    st.download_button("Download CSV", df.to_csv(index=False).encode("utf-8"),
-                       file_name=name, mime="text/csv", key=key)
+    st.download_button("Download CSV", df.to_csv(index=False).encode("utf-8"),file_name=name, mime="text/csv", key=key)
 
 
 st.header("Step 1: Choose the problem")
@@ -86,8 +82,7 @@ if source == "Manual input":
         st.session_state.manual_df = pd.DataFrame(instance_20["items"][:8])
     capacity = st.number_input("Capacity", min_value=1, value=200, step=10)
     st.caption("Edit the table, or add/remove rows. Weights must be positive integers.")
-    df = st.data_editor(st.session_state.manual_df, num_rows="dynamic",
-                        use_container_width=True, key="editor")
+    df = st.data_editor(st.session_state.manual_df, num_rows="dynamic",use_container_width=True, key="editor")
     df = df.dropna()
     try:
         items = [{"weight": int(r["weight"]), "value": int(r["value"])} for _, r in df.iterrows()]
@@ -104,7 +99,6 @@ else:
 
 if valid:
     capacity = int(capacity)
-    st.success(f"Ready: {len(items)} items, capacity {capacity}. Variant: {ptype_label}.")
 
 st.header("Step 2: Set the parameters")
 with st.expander("Algorithm parameters", expanded=True):
@@ -123,15 +117,19 @@ with st.expander("Algorithm parameters", expanded=True):
         ls_rate = st.slider("LS rate (prob. per individual)", 0.0, 1.0, 1.0, 0.05)
         ls_iterations = st.slider("LS iterations (Unbounded only)", 1, 200, 20)
 
-P = dict(pop_size=pop_size, generations=generations, mutation_rate=mutation_rate,
-         elite_size=elite_size, ls_rate=ls_rate, ls_iterations=ls_iterations)
+o1, o2, o3, o4 = st.columns(4)
+selection = o1.selectbox("Parent selection", ["tournament", "roulette"])
+crossover = o2.selectbox("Crossover", ["single", "two_point"])
+mutation = o3.selectbox("Mutation method", ["default", "swap"])
+survivor = o4.selectbox("Survivor selection", ["generational", "replace_worst"])
+
+P = dict(selection=selection, crossover=crossover, mutation=mutation, survivor=survivor, pop_size=pop_size, generations=generations, mutation_rate=mutation_rate,elite_size=elite_size, ls_rate=ls_rate, ls_iterations=ls_iterations)
 
 st.header("Step 3: Run")
 if not valid:
     st.warning("Fix the data in Step 1 first.")
 else:
-    mode = st.radio("What do you want to run?",
-                    ["Genetic Algorithm", "Memetic Algorithm", "Compare both"], horizontal=True)
+    mode = st.radio("What do you want to run?",["Genetic Algorithm", "Memetic Algorithm", "Compare both"], horizontal=True)
     if st.button("Run", key="run_main", type="primary"):
         if mode == "Genetic Algorithm":
             res = run_algo("GA", ptype, items, capacity, seed, P)
@@ -144,9 +142,7 @@ else:
         else:
             ga_res = run_algo("GA", ptype, items, capacity, seed, P)
             ma_res = run_algo("MA", ptype, items, capacity, seed, P)
-            rows = [{"Method": name, "Value": r["value"], "Weight": r["weight"],
-                     "Feasible": r["feasible"], "Time (s)": round(r["time"], 4)}
-                    for name, r in (("GA", ga_res), ("MA", ma_res))]
+            rows = [{"Method": name, "Value": r["value"], "Weight": r["weight"],"Feasible": r["feasible"], "Time (s)": round(r["time"], 4)}for name, r in (("GA", ga_res), ("MA", ma_res))]
             st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
             plot_history({"GA": ga_res["history"], "MA": ma_res["history"]})
 
@@ -157,8 +153,7 @@ else:
     st.caption("All experiments use the data from Step 1, the variant and the parameters from Step 2.")
 
     with st.expander("Experiment 1: GA vs MA over many seeds"):
-        st.write("Runs both algorithms with many random seeds, so the result is not a lucky single run. "
-                 "Shows average convergence, spread of final values, and how fast each reaches 99% of its final value.")
+        st.write("Runs both algorithms with many random seeds, so the result is not a lucky single run. ""Shows average convergence, spread of final values, and how fast each reaches 99% of its final value.")
         n1 = st.number_input("Number of seeds", 2, 50, 10, key="n1")
         if st.button("Run experiment 1", key="exp1"):
             with st.spinner("Running..."):
@@ -176,9 +171,7 @@ else:
                 plot_box({"GA": ga_runs, "MA": ma_runs})
 
     with st.expander("Experiment 2: fair comparison with equal running time"):
-        st.write("The MA is slower because of the local search. Here the GA is given more generations "
-                 "so that it runs for about the same time as the MA, to check whether the MA is better "
-                 "only because it used more time.")
+        st.write("The MA is slower because of the local search. Here the GA is given more generations ""so that it runs for about the same time as the MA, to check whether the MA is better " "only because it used more time.")
         n2 = st.number_input("Number of seeds", 2, 30, 5, key="n2")
         if st.button("Run experiment 2", key="exp2"):
             with st.spinner("Running..."):
@@ -198,8 +191,7 @@ else:
             plot_box(labels)
 
     with st.expander("Experiment 3: effect of the parameters"):
-        st.write("Changes one parameter at a time (others stay as in Step 2) and measures the final value and time. "
-                 "Useful to justify the chosen hyper-parameters in the report.")
+        st.write("Changes one parameter at a time (others stay as in Step 2) and measures the final value and time. ""Useful to justify the chosen hyper-parameters in the report.")
         options = [k for k in SWEEPS if ptype == "unbounded" or "Unbounded" not in k]
         param_name = st.selectbox("Parameter", options, key="param")
         n3 = st.number_input("Number of seeds", 1, 20, 3, key="n3")
@@ -225,8 +217,7 @@ else:
 
 st.header("Step 5: Summary table")
 with st.expander("Results on the 3 built-in instances"):
-    st.write("Runs GA and MA on the 3 built-in instances with several seeds "
-             "(uses the current variant and the parameters from Step 2).")
+    st.write("Runs GA and MA on the 3 built-in instances with several seeds ""(uses the current variant and the parameters from Step 2).")
     n_runs = st.number_input("Number of seeds", 1, 30, 5, key="n_rep")
     if st.button("Generate summary table", key="run_rep"):
         rows = []
