@@ -1,6 +1,3 @@
-# Extra operators (from the lectures)
-
-# the GUI changes these values
 OPTIONS = {"selection": "tournament", "crossover": "single", "mutation": "default", "survivor": "generational"}
 
 
