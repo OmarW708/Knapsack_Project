@@ -1,7 +1,7 @@
 import random
 from utils.fitness import calculate_fitness, calculate_weight, calculate_value
 from utils.validation import is_feasible
-from algorithms.operators import (OPTIONS, roulette_selection, two_point_crossover,swap_mutation, replace_worst)
+from algorithms.operators import OPTIONS, roulette_selection, two_point_crossover,swap_mutation, replace_worst
 
 def solve(items, capacity, population_size=50, generations=100, seed=42,mutation_rate=0.1, elite_size=1, local_search=None,ls_rate=1.0, history=None):
     rng = random.Random(seed)
@@ -58,8 +58,7 @@ def solve(items, capacity, population_size=50, generations=100, seed=42,mutation
             new_population.append(child)
 
         if OPTIONS["survivor"] == "replace_worst":
-            population = replace_worst(population, new_population[elite_size:],
-                                       lambda c: calculate_fitness(c, items, capacity))
+            population = replace_worst(population, new_population[elite_size:], lambda c: calculate_fitness(c, items, capacity))
         else:
             population = new_population
                    

@@ -1,7 +1,7 @@
 import random
 from utils.fitness import calculate_weight, calculate_value, calculate_fitness
 from utils.validation import is_feasible
-from algorithms.operators import (OPTIONS, roulette_selection, two_point_crossover,swap_mutation, replace_worst)
+from algorithms.operators import OPTIONS, roulette_selection, two_point_crossover,swap_mutation, replace_worst
 
 def solve(items, capacity, population_size=50, generations=100, seed=42,mutation_rate=0.1, elite_size=1,local_search=None, ls_rate=1.0, history=None):
     rng = random.Random(seed) 

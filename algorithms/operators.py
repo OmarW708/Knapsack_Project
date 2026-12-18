@@ -1,6 +1,5 @@
 OPTIONS = {"selection": "tournament", "crossover": "single", "mutation": "default", "survivor": "generational"}
 
-
 def roulette_selection(population, fits, rng):
     if sum(fits) == 0:
         return rng.choice(population).copy()
